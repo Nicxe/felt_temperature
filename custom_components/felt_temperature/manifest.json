@@ -1,13 +1,6 @@
 {
     "domain": "felt_temperature",
     "name": "Felt Temperature",
-    "version": "1.1.0",
-    "config_flow": true,
-    "documentation": "https://github.com/Nicxe/felt_temperature",
-    "issue_tracker": "https://github.com/Nicxe/felt_temperature/issues",
-    "requirements": [],
-    "dependencies": [],
-    "import_executor": true,
     "after_dependencies": [
         "history",
         "recorder",
@@ -16,5 +9,12 @@
     "codeowners": [
         "@Nicxe"
     ],
-    "iot_class": "calculated"
+    "config_flow": true,
+    "dependencies": [],
+    "documentation": "https://github.com/Nicxe/felt_temperature",
+    "import_executor": true,
+    "iot_class": "calculated",
+    "issue_tracker": "https://github.com/Nicxe/felt_temperature/issues",
+    "requirements": [],
+    "version": "1.1.0"
 }

@@ -1,0 +1,33 @@
+name: Validate
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    uses: nicxe/.github/.github/workflows/reusable-validate-integration.yml@main
+    with:
+      hacs_category: "integration"
+      run_hassfest: true
+
+  source-attributes:
+    name: Weather and climate compatibility
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: python tests/test_platform_attributes.py

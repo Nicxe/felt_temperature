@@ -4,24 +4,13 @@ import logging
 import math
 from typing import Any
 
-from homeassistant.components.climate import (
-    ATTR_CURRENT_HUMIDITY,
-    ATTR_CURRENT_TEMPERATURE,
-    DOMAIN as CLIMATE_DOMAIN,
-)
+from homeassistant.components.climate import DOMAIN as CLIMATE_DOMAIN
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
     SensorStateClass,
 )
-from homeassistant.components.weather import (
-    ATTR_WEATHER_HUMIDITY,
-    ATTR_WEATHER_TEMPERATURE,
-    ATTR_WEATHER_TEMPERATURE_UNIT,
-    ATTR_WEATHER_WIND_SPEED,
-    ATTR_WEATHER_WIND_SPEED_UNIT,
-    DOMAIN as WEATHER_DOMAIN,
-)
+from homeassistant.components.weather import DOMAIN as WEATHER_DOMAIN
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     ATTR_DEVICE_CLASS,
@@ -51,6 +40,12 @@ from homeassistant.helpers.event import (
 )
 from homeassistant.util.unit_conversion import SpeedConverter, TemperatureConverter
 
+from .compat import (
+    CLIMATE_TEMPERATURE_UNIT,
+    ClimateEntityStateAttribute,
+    WeatherEntityCapabilityAttribute,
+    WeatherEntityStateAttribute,
+)
 from .const import (
     ATTR_HUMIDITY_SOURCE,
     ATTR_HUMIDITY_SOURCE_VALUE,
@@ -74,7 +69,6 @@ RETRY_DELAY = 10  # Sekunder mellan försök om källorna inte är redo
 INITIAL_DELAY = 15  # Sekunder att vänta efter HA start innan första uppdatering
 
 _ONE_DECIMAL = Decimal("0.1")
-_ATTR_TEMPERATURE_UNIT = "temperature_unit"
 
 
 async def async_setup_entry(
@@ -280,13 +274,15 @@ class FeltTemperatureSensor(SensorEntity):
             return None
         domain = split_entity_id(state.entity_id)[0]
         if domain == WEATHER_DOMAIN:
-            temperature = state.attributes.get(ATTR_WEATHER_TEMPERATURE)
-            entity_unit = state.attributes.get(ATTR_WEATHER_TEMPERATURE_UNIT)
-        elif domain == CLIMATE_DOMAIN:
-            temperature = state.attributes.get(ATTR_CURRENT_TEMPERATURE)
+            temperature = state.attributes.get(WeatherEntityStateAttribute.TEMPERATURE)
             entity_unit = state.attributes.get(
-                _ATTR_TEMPERATURE_UNIT
-            ) or state.attributes.get(ATTR_WEATHER_TEMPERATURE_UNIT)
+                WeatherEntityCapabilityAttribute.TEMPERATURE_UNIT
+            )
+        elif domain == CLIMATE_DOMAIN:
+            temperature = state.attributes.get(
+                ClimateEntityStateAttribute.CURRENT_TEMPERATURE
+            )
+            entity_unit = state.attributes.get(CLIMATE_TEMPERATURE_UNIT)
         else:
             temperature = state.state
             entity_unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
@@ -330,9 +326,11 @@ class FeltTemperatureSensor(SensorEntity):
             return None
         domain = split_entity_id(state.entity_id)[0]
         if domain == WEATHER_DOMAIN:
-            humidity = state.attributes.get(ATTR_WEATHER_HUMIDITY)
+            humidity = state.attributes.get(WeatherEntityStateAttribute.HUMIDITY)
         elif domain == CLIMATE_DOMAIN:
-            humidity = state.attributes.get(ATTR_CURRENT_HUMIDITY)
+            humidity = state.attributes.get(
+                ClimateEntityStateAttribute.CURRENT_HUMIDITY
+            )
         else:
             humidity = state.state
 
@@ -348,8 +346,10 @@ class FeltTemperatureSensor(SensorEntity):
             return 0.0
         domain = split_entity_id(state.entity_id)[0]
         if domain == WEATHER_DOMAIN:
-            wind_speed = state.attributes.get(ATTR_WEATHER_WIND_SPEED)
-            entity_unit = state.attributes.get(ATTR_WEATHER_WIND_SPEED_UNIT)
+            wind_speed = state.attributes.get(WeatherEntityStateAttribute.WIND_SPEED)
+            entity_unit = state.attributes.get(
+                WeatherEntityCapabilityAttribute.WIND_SPEED_UNIT
+            )
         else:
             wind_speed = state.state
             entity_unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
